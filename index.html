@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Equation Generator</title>
+    <style>
+        :root {
+            --btn: #007BFF;
+            --btn-hover: #0056b3;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+            margin: 0;
+        }
+        .container {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            background: white;
+            padding: 40px 60px;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+        .equation {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1;
+            transition: color 200ms ease, transform 200ms ease;
+        }
+        .equation.pop {
+            transform: scale(1.08);
+        }
+        button { all: unset; }
+        .fab {
+            display: grid; place-items: center;
+            width: 72px; height: 72px;
+            margin-left: 28px;
+            background-color: var(--btn);
+            color: #fff;
+            border-radius: 9999px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.18), 0 6px 10px rgba(0,0,0,0.12);
+            transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+        }
+        .fab:hover { background-color: var(--btn-hover); box-shadow: 0 14px 28px rgba(0,0,0,0.2), 0 10px 12px rgba(0,0,0,0.14); }
+        .fab:active { transform: translateY(1px) scale(0.99); }
+        .fab:focus-visible { outline: 3px solid #8ec5ff; outline-offset: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="equation" id="equation" role="status" aria-live="polite">y = mx + c</div>
+        <button id="btn" class="fab" onclick="generateEquation()" aria-label="Generate a new equation" aria-keyshortcuts="R" title="New Equation (R)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.13-3.36L23 10"></path>
+                <path d="M20.49 15A9 9 0 0 1 6.36 18.36L1 14"></path>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        const eqEl = document.getElementById('equation');
+        const btn = document.getElementById('btn');
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randomReadableColor() {
+            const hue = Math.floor(Math.random() * 360);
+            const saturation = 70;
+            const lightness = 30 + Math.floor(Math.random()*10);
+            return `hsl(${hue} ${saturation}% ${lightness}%)`;
+        }
+
+        function generateEquation() {
+            let m = randInt(-10, 10);
+            let c = randInt(-10, 10);
+
+            let equation = "y =";
+            if (m !== 0) {
+                if (m === 1) {
+                    equation += " x";
+                } else if (m === -1) {
+                    equation += " -x";
+                } else {
+                    equation += ` ${m}x`;
+                }
+            }
+            if (c !== 0) {
+                if (m !== 0) {
+                    equation += ` ${c > 0 ? "+" : "-"} ${Math.abs(c)}`;
+                } else {
+                    equation += ` ${c}`;
+                }
+            }
+            if (m === 0 && c === 0) {
+                equation += " 0";
+            }
+            equation = equation.replace("y = +", "y = ");
+
+            eqEl.textContent = equation;
+            eqEl.style.color = randomReadableColor();
+            eqEl.classList.add('pop');
+            setTimeout(() => eqEl.classList.remove('pop'), 180);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') {
+                generateEquation();
+                btn.classList.add('pop');
+                setTimeout(() => btn.classList.remove('pop'), 140);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', generateEquation);
+    </script>
+</body>
+</html>
